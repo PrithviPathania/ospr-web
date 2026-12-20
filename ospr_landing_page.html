@@ -1,0 +1,674 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OSPR (On Screen Pen / Ruler) — Draw, Measure &amp; Annotate Anywhere on Screen</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E3A5F',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#2B5082',
+        'on-primary-hover': '#FFFFFF',
+        'primary-tint': '#EBF1F8',
+        'on-primary-tint': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-subtle': '#F8FAFC',
+        'on-surface-subtle': '#334155',
+        'on-surface-muted': '#64748B',
+        'border': '#CBD5E1',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-surface border-b border-border">
+    <div class="max-w-7xl mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
+      <!-- Left: Brand Lockup + Primary Nav -->
+      <div class="flex items-center gap-gutter-xl">
+        <a href="OSPRLandingPage.html" class="flex items-center gap-gutter-sm shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded" aria-label="OSPR Home">
+          <!-- OSPR LOGO.svg -->
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" class="w-9 h-9 shrink-0" fill="none" stroke="#1E3A5F" stroke-width="4.5" aria-hidden="true">
+            <path d="M 98 57 L 98 78 A 6 6 0 0 1 92 84 L 20 84 A 6 6 0 0 1 14 78 L 14 30 A 6 6 0 0 1 20 24 L 77 24"></path>
+            <line x1="56" y1="84" x2="56" y2="100"></line>
+            <line x1="36" y1="100" x2="76" y2="100"></line>
+            <g transform="translate(86, 42) rotate(45)">
+              <rect x="-9" y="-34" width="18" height="10" rx="2"></rect>
+              <path d="M -9 -24 L -14 -6 L 0 26 L 14 -6 L 9 -24"></path>
+              <line x1="0" y1="26" x2="0" y2="5"></line>
+              <circle cx="0" cy="1.5" r="3.2"></circle>
+            </g>
+          </svg>
+          <!-- Matching #1E3A5F Blue-Outline SVG Wordmark -->
+          <svg viewBox="0 0 296 30" class="h-7 w-auto" aria-label="OSPR (On Screen Pen / Ruler)" role="img">
+            <text x="1" y="21" font-family="&#39;Space Grotesk&#39;, sans-serif" font-size="20" font-weight="700" letter-spacing="0.5" fill="none" stroke="#1E3A5F" stroke-width="1.3" stroke-linejoin="round">OSPR</text>
+            <text x="62" y="20" font-family="&#39;Space Grotesk&#39;, sans-serif" font-size="13.5" font-weight="600" letter-spacing="0.2" fill="none" stroke="#1E3A5F" stroke-width="0.95" stroke-linejoin="round">(On Screen Pen / Ruler)</text>
+          </svg>
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-gutter-lg" aria-label="Primary navigation">
+          <a href="#features" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-on-surface-subtle hover:text-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Features</span>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8l4 4 4-4"></path></svg>
+          </a>
+          <a href="#tools" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-on-surface-subtle hover:text-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Tools</span>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8l4 4 4-4"></path></svg>
+          </a>
+          <a href="../ospr-support-center/OSPRSupportCenter.html" class="font-label text-label-md text-on-surface-subtle hover:text-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Docs</span>
+          </a>
+          <a href="#github" class="font-label text-label-md text-on-surface-subtle hover:text-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-md">GitHub</span>
+          </a>
+          <a href="../ospr-support-center/OSPRSupportCenter.html" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-on-surface-subtle hover:text-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Support</span>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8l4 4 4-4"></path></svg>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Right: Globe + Contact + Launch OSPR -->
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <button type="button" aria-label="Select language" class="inline-flex items-center gap-1 px-gutter-sm py-gutter-sm rounded text-on-surface-subtle hover:text-primary hover:bg-surface-subtle transition-colors duration-state-change">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18"></path>
+          </svg>
+          <svg class="w-3 h-3" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8l4 4 4-4"></path></svg>
+        </button>
+
+        <!-- COMPONENT: button-secondary -->
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-surface border border-border text-on-surface hover:border-primary hover:text-primary transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Contact</span>
+        </button>
+
+        <!-- COMPONENT: button-primary -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Launch OSPR</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <!-- Centered Hero Section -->
+    <section class="py-section px-page-margin">
+      <div class="max-w-4xl mx-auto text-center flex flex-col items-center gap-gutter-lg">
+        <h1 class="font-display text-display-lg text-on-surface text-balance" data-design-text-token="display-lg">
+          Draw, measure, and annotate anywhere on screen
+        </h1>
+        <p class="font-body text-body-lg text-on-surface-subtle max-w-prose text-pretty" data-design-text-token="body-lg">
+          OSPR (On Screen Pen Ruler) is a minimal, 100% offline desktop overlay built with PySide6 and pynput. Sketch 45° lines, measure HiDPI physical pixels, and drop full-screen crosshairs—all over a click-through transparent canvas.
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-gutter-md pt-gutter-xs">
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Download OSPR</span>
+          </button>
+
+          <!-- COMPONENT: button-secondary -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded bg-surface border border-border text-on-surface hover:border-primary hover:text-primary transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">View on GitHub</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Soft-Blue Horizontal Callout Banner (#EBF1F8) -->
+    <section class="px-page-margin pb-section">
+      <div class="max-w-7xl mx-auto">
+        <div class="bg-primary-tint border border-border rounded-lg px-gutter-xl py-gutter-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-title-lg text-on-primary-tint" data-design-text-token="title-lg">
+              Built for Speed &amp; Zero-Telemetry Privacy
+            </h2>
+            <p class="font-body text-body-md text-on-surface-subtle" data-design-text-token="body-md">
+              Open-source under GPL v3.0. Listens globally only for F1–F4 hotkeys—other keystrokes are never stored or logged.
+            </p>
+          </div>
+          <!-- COMPONENT: button-secondary-navy -->
+          <button data-component-id="button-secondary-navy" data-component-type="button" data-component-variant="secondary" type="button" class="shrink-0 inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-surface border border-primary text-primary hover:bg-primary hover:text-on-primary transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Read Security Review</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature Intro & Attached Tool Icons Grid -->
+    <section id="tools" class="px-page-margin pb-section">
+      <div class="max-w-7xl mx-auto flex flex-col gap-gutter-xl">
+        <!-- Section Header -->
+        <div class="max-w-3xl flex flex-col gap-gutter-sm">
+          <h2 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+            Every overlay tool in one draggable floating toolbar
+          </h2>
+          <p class="font-body text-body-lg text-on-surface-subtle text-pretty" data-design-text-token="body-lg">
+            Switch seamlessly between Standby (full click-through) and Interactive mode across single or multi-monitor setups. Click any tool or trigger global hotkeys F1–F4.
+          </p>
+        </div>
+
+        <!-- Interactive Floating Toolbar Preview -->
+        <div class="bg-surface-subtle border border-border rounded-lg p-gutter-lg flex flex-col md:flex-row items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-primary uppercase tracking-wider" data-design-text-token="label-sm">Interactive Toolbar Preview</span>
+            <p class="font-body text-body-sm text-on-surface-subtle" id="toolbar-status" data-design-text-token="body-sm">
+              Active tool: Draw (F1) — Click an icon to preview its mode &amp; hotkey.
+            </p>
+          </div>
+
+          <div class="inline-flex items-center gap-gutter-xs bg-surface border border-primary rounded-lg px-gutter-sm py-gutter-xs shadow-sm" role="toolbar" aria-label="OSPR Floating Toolbar Preview">
+            <!-- dotsDragHandle.svg -->
+            <span class="p-1.5 text-primary cursor-grab" title="Drag toolbar">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 32 32" fill="#1E3A5F" aria-hidden="true">
+                <circle cx="12" cy="9" r="1.8"></circle><circle cx="20" cy="9" r="1.8"></circle>
+                <circle cx="12" cy="16" r="1.8"></circle><circle cx="20" cy="16" r="1.8"></circle>
+                <circle cx="12" cy="23" r="1.8"></circle><circle cx="20" cy="23" r="1.8"></circle>
+              </svg>
+            </span>
+            <div class="w-px h-6 bg-border"></div>
+            <!-- draw.svg -->
+            <button type="button" data-tool-btn="Draw (F1): Quadratic-Bezier freehand &amp; 45° Shift snap" class="p-2 rounded bg-primary-tint border border-primary transition-colors duration-state-change" aria-label="Draw tool F1">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 32 32" fill="none" stroke="#1E3A5F" stroke-width="2.2" aria-hidden="true">
+                <path d="M21.5 5.5 L26.5 10.5 L11.5 25.5 L5 27 L6.5 20.5 Z"></path><path d="M18 9 L23 14"></path><path d="M6.5 20.5 L11.5 25.5"></path>
+              </svg>
+            </button>
+            <!-- ruler.svg -->
+            <button type="button" data-tool-btn="Ruler (F2): HiDPI physical pixel HUD &amp; Shift axis lock" class="p-2 rounded border border-transparent hover:bg-primary-tint transition-colors duration-state-change" aria-label="Ruler tool F2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 32 32" fill="none" stroke="#1E3A5F" stroke-width="2.2" aria-hidden="true">
+                <g transform="rotate(45 16 16)"><rect x="4" y="12.5" width="24" height="7" rx="1.5"></rect><line x1="10" y1="12.5" x2="10" y2="15.5"></line><line x1="16" y1="12.5" x2="16" y2="16.5"></line><line x1="22" y1="12.5" x2="22" y2="15.5"></line></g>
+              </svg>
+            </button>
+            <!-- crosshair.svg -->
+            <button type="button" data-tool-btn="Crosshair (F4): Full-screen alignment guides on click" class="p-2 rounded border border-transparent hover:bg-primary-tint transition-colors duration-state-change" aria-label="Crosshair tool F4">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 32 32" fill="none" stroke="#1E3A5F" stroke-width="2.2" aria-hidden="true">
+                <circle cx="16" cy="16" r="8"></circle><line x1="16" y1="4" x2="16" y2="10"></line><line x1="16" y1="22" x2="16" y2="28"></line><line x1="4" y1="16" x2="10" y2="16"></line><line x1="22" y1="16" x2="28" y2="16"></line><circle cx="16" cy="16" r="1.2" fill="#1E3A5F" stroke="none"></circle>
+              </svg>
+            </button>
+            <!-- eraser.svg -->
+            <button type="button" data-tool-btn="Eraser: Radius-based sweep with segment interpolation" class="p-2 rounded border border-transparent hover:bg-primary-tint transition-colors duration-state-change" aria-label="Eraser tool">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 32 32" fill="none" stroke="#1E3A5F" stroke-width="2.2" aria-hidden="true">
+                <path d="M9 25 L5.5 21.5 L19.5 7.5 L26 14 L15 25 Z"></path><line x1="11.5" y1="15.5" x2="18" y2="22"></line><line x1="15" y1="25" x2="26.5" y2="25"></line>
+              </svg>
+            </button>
+            <div class="w-px h-6 bg-border"></div>
+            <!-- undo.svg -->
+            <button type="button" data-tool-btn="Undo: Reversible command history without Ctrl+Z clashes" class="p-2 rounded border border-transparent hover:bg-primary-tint transition-colors duration-state-change" aria-label="Undo">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 32 32" fill="none" stroke="#1E3A5F" stroke-width="2.2" aria-hidden="true">
+                <path d="M10 6 L5 11 L10 16"></path><path d="M5 11 H18.5 C22.64 11 26 14.36 26 18.5 C26 22.64 22.64 26 18.5 26 H13"></path>
+              </svg>
+            </button>
+            <!-- redo.svg -->
+            <button type="button" data-tool-btn="Redo: Step forward through overlay command history" class="p-2 rounded border border-transparent hover:bg-primary-tint transition-colors duration-state-change" aria-label="Redo">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 32 32" fill="none" stroke="#1E3A5F" stroke-width="2.2" aria-hidden="true">
+                <path d="M22 6 L27 11 L22 16"></path><path d="M27 11 H13.5 C9.36 11 6 14.36 6 18.5 C6 22.64 9.36 26 13.5 26 H19"></path>
+              </svg>
+            </button>
+            <!-- clear.svg -->
+            <button type="button" data-tool-btn="Clear All (F3): Wipe the canvas in one undoable command" class="p-2 rounded border border-transparent hover:bg-primary-tint transition-colors duration-state-change" aria-label="Clear all F3">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 32 32" fill="none" stroke="#1E3A5F" stroke-width="2.2" aria-hidden="true">
+                <line x1="5" y1="9" x2="27" y2="9"></line><path d="M12 9 V6.5 C12 5.67 12.67 5 13.5 5 H18.5 C19.33 5 20 5.67 20 6.5 V9"></path><path d="M8 9 L9.5 25.5 C9.6 26.35 10.3 27 11.15 27 H20.85 C21.7 27 22.4 26.35 22.5 25.5 L24 9"></path><line x1="13.5" y1="14" x2="13.5" y2="22"></line><line x1="18.5" y1="14" x2="18.5" y2="22"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tool Cards Grid (12-column grid: 4 cards on row 1, 3 cards on row 2 for zero trailing gaps) -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-stretch">
+          <!-- 1. Draw (F1) -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="md:col-span-3 h-full bg-surface border border-border rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="w-11 h-11 rounded bg-primary-tint flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="#1E3A5F" stroke-width="2.2" aria-hidden="true">
+                <path d="M21.5 5.5 L26.5 10.5 L11.5 25.5 L5 27 L6.5 20.5 Z"></path>
+                <path d="M18 9 L23 14"></path>
+                <path d="M6.5 20.5 L11.5 25.5"></path>
+              </svg>
+            </div>
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Draw</h3>
+              <span class="font-mono text-mono-sm px-2 py-0.5 rounded bg-surface-subtle border border-border text-primary" data-design-text-token="mono-sm">F1</span>
+            </header>
+            <p class="font-body text-body-md text-on-surface-subtle text-pretty" data-design-text-token="body-md">
+              Smooth quadratic-Bezier freehand strokes; hold <span class="font-mono text-mono-sm text-primary">Shift</span> to snap straight lines to 45° increments.
+            </p>
+          </article>
+
+          <!-- 2. Ruler (F2) -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="md:col-span-3 h-full bg-surface border border-border rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="w-11 h-11 rounded bg-primary-tint flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="#1E3A5F" stroke-width="2.2" aria-hidden="true">
+                <g transform="rotate(45 16 16)">
+                  <rect x="4" y="12.5" width="24" height="7" rx="1.5"></rect>
+                  <line x1="10" y1="12.5" x2="10" y2="15.5"></line>
+                  <line x1="16" y1="12.5" x2="16" y2="16.5"></line>
+                  <line x1="22" y1="12.5" x2="22" y2="15.5"></line>
+                </g>
+              </svg>
+            </div>
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Ruler</h3>
+              <span class="font-mono text-mono-sm px-2 py-0.5 rounded bg-surface-subtle border border-border text-primary" data-design-text-token="mono-sm">F2</span>
+            </header>
+            <p class="font-body text-body-md text-on-surface-subtle text-pretty" data-design-text-token="body-md">
+              Horizontal or vertical (<span class="font-mono text-mono-sm text-primary">Shift</span>) ruler with dashed edge guides and a live HUD in physical pixels (<span class="font-mono text-mono-sm text-primary">logical px × devicePixelRatio</span>).
+            </p>
+          </article>
+
+          <!-- 3. Crosshair (F4) -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="md:col-span-3 h-full bg-surface border border-border rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="w-11 h-11 rounded bg-primary-tint flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="#1E3A5F" stroke-width="2.2" aria-hidden="true">
+                <circle cx="16" cy="16" r="8"></circle>
+                <line x1="16" y1="4" x2="16" y2="10"></line>
+                <line x1="16" y1="22" x2="16" y2="28"></line>
+                <line x1="4" y1="16" x2="10" y2="16"></line>
+                <line x1="22" y1="16" x2="28" y2="16"></line>
+                <circle cx="16" cy="16" r="1.2" fill="#1E3A5F" stroke="none"></circle>
+              </svg>
+            </div>
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Crosshair</h3>
+              <span class="font-mono text-mono-sm px-2 py-0.5 rounded bg-surface-subtle border border-border text-primary" data-design-text-token="mono-sm">F4</span>
+            </header>
+            <p class="font-body text-body-md text-on-surface-subtle text-pretty" data-design-text-token="body-md">
+              Passive dotted full-screen cursor guide that stamps persistent horizontal and vertical alignment lines on click.
+            </p>
+          </article>
+
+          <!-- 4. Eraser -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="md:col-span-3 h-full bg-surface border border-border rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="w-11 h-11 rounded bg-primary-tint flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="#1E3A5F" stroke-width="2.2" aria-hidden="true">
+                <path d="M9 25 L5.5 21.5 L19.5 7.5 L26 14 L15 25 Z"></path>
+                <line x1="11.5" y1="15.5" x2="18" y2="22"></line>
+                <line x1="15" y1="25" x2="26.5" y2="25"></line>
+              </svg>
+            </div>
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Eraser</h3>
+            </header>
+            <p class="font-body text-body-md text-on-surface-subtle text-pretty" data-design-text-token="body-md">
+              Radius-based sweep eraser with segment interpolation for strokes, rulers, and crosshairs.
+            </p>
+          </article>
+
+          <!-- 5. Undo & Redo -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="md:col-span-4 h-full bg-surface border border-border rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <div class="w-11 h-11 rounded bg-primary-tint flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="#1E3A5F" stroke-width="2.2" aria-hidden="true">
+                  <path d="M10 6 L5 11 L10 16"></path>
+                  <path d="M5 11 H18.5 C22.64 11 26 14.36 26 18.5 C26 22.64 22.64 26 18.5 26 H13"></path>
+                </svg>
+              </div>
+              <div class="w-11 h-11 rounded bg-primary-tint flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="#1E3A5F" stroke-width="2.2" aria-hidden="true">
+                  <path d="M22 6 L27 11 L22 16"></path>
+                  <path d="M27 11 H13.5 C9.36 11 6 14.36 6 18.5 C6 22.64 9.36 26 13.5 26 H19"></path>
+                </svg>
+              </div>
+            </div>
+            <header>
+              <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Undo &amp; Redo</h3>
+            </header>
+            <p class="font-body text-body-md text-on-surface-subtle text-pretty" data-design-text-token="body-md">
+              Command-pattern reversible history triggered from the toolbar so <span class="font-mono text-mono-sm text-primary">Ctrl+Z</span> / <span class="font-mono text-mono-sm text-primary">Ctrl+Y</span> never clash with your apps.
+            </p>
+          </article>
+
+          <!-- 6. Clear All (F3) -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="md:col-span-4 h-full bg-surface border border-border rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="w-11 h-11 rounded bg-primary-tint flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="#1E3A5F" stroke-width="2.2" aria-hidden="true">
+                <line x1="5" y1="9" x2="27" y2="9"></line>
+                <path d="M12 9 V6.5 C12 5.67 12.67 5 13.5 5 H18.5 C19.33 5 20 5.67 20 6.5 V9"></path>
+                <path d="M8 9 L9.5 25.5 C9.6 26.35 10.3 27 11.15 27 H20.85 C21.7 27 22.4 26.35 22.5 25.5 L24 9"></path>
+                <line x1="13.5" y1="14" x2="13.5" y2="22"></line>
+                <line x1="18.5" y1="14" x2="18.5" y2="22"></line>
+              </svg>
+            </div>
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Clear All</h3>
+              <span class="font-mono text-mono-sm px-2 py-0.5 rounded bg-surface-subtle border border-border text-primary" data-design-text-token="mono-sm">F3</span>
+            </header>
+            <p class="font-body text-body-md text-on-surface-subtle text-pretty" data-design-text-token="body-md">
+              Wipe the entire canvas in one undoable command.
+            </p>
+          </article>
+
+          <!-- 7. Draggable Floating Toolbar -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="md:col-span-4 h-full bg-surface border border-border rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="w-11 h-11 rounded bg-primary-tint flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 32 32" fill="#1E3A5F" aria-hidden="true">
+                <circle cx="12" cy="9" r="1.8"></circle>
+                <circle cx="20" cy="9" r="1.8"></circle>
+                <circle cx="12" cy="16" r="1.8"></circle>
+                <circle cx="20" cy="16" r="1.8"></circle>
+                <circle cx="12" cy="23" r="1.8"></circle>
+                <circle cx="20" cy="23" r="1.8"></circle>
+              </svg>
+            </div>
+            <header>
+              <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Draggable Floating Toolbar</h3>
+            </header>
+            <p class="font-body text-body-md text-on-surface-subtle text-pretty" data-design-text-token="body-md">
+              Frameless, always-on-top toolbar anchored to your screen edge—drag anywhere to reposition.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Global Footer -->
+  <footer class="bg-surface-subtle border-t border-border pt-section pb-24 px-page-margin">
+    <div class="max-w-7xl mx-auto flex flex-col gap-gutter-xl">
+      <div class="grid grid-cols-2 md:grid-cols-6 gap-gutter-xl">
+        <!-- Left Brand Column -->
+        <div class="col-span-2 md:col-span-1 flex flex-col gap-gutter-sm">
+          <a href="OSPRLandingPage.html" class="flex items-center gap-gutter-sm" aria-label="OSPR Home">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" class="w-9 h-9 shrink-0" fill="none" stroke="#1E3A5F" stroke-width="4.5" aria-hidden="true">
+              <path d="M 98 57 L 98 78 A 6 6 0 0 1 92 84 L 20 84 A 6 6 0 0 1 14 78 L 14 30 A 6 6 0 0 1 20 24 L 77 24"></path>
+              <line x1="56" y1="84" x2="56" y2="100"></line>
+              <line x1="36" y1="100" x2="76" y2="100"></line>
+              <g transform="translate(86, 42) rotate(45)">
+                <rect x="-9" y="-34" width="18" height="10" rx="2"></rect>
+                <path d="M -9 -24 L -14 -6 L 0 26 L 14 -6 L 9 -24"></path>
+                <line x1="0" y1="26" x2="0" y2="5"></line>
+                <circle cx="0" cy="1.5" r="3.2"></circle>
+              </g>
+            </svg>
+            <svg viewBox="0 0 72 28" class="h-6 w-auto" aria-label="OSPR" role="img">
+              <text x="1" y="21" font-family="&#39;Space Grotesk&#39;, sans-serif" font-size="20" font-weight="700" letter-spacing="0.5" fill="none" stroke="#1E3A5F" stroke-width="1.3" stroke-linejoin="round">OSPR</text>
+            </svg>
+          </a>
+        </div>
+
+        <!-- Column 1: Product -->
+        <div class="flex flex-col gap-gutter-sm">
+          <h3 class="font-headline text-title-sm text-on-surface" data-design-text-token="title-sm">Product</h3>
+          <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-on-surface-muted">
+            <li><a href="#tools" class="hover:text-primary transition-colors">Features</a></li>
+            <li><a href="#tools" class="hover:text-primary transition-colors">Draw (F1)</a></li>
+            <li><a href="#tools" class="hover:text-primary transition-colors">Ruler (F2)</a></li>
+            <li><a href="#tools" class="hover:text-primary transition-colors">Crosshair (F4)</a></li>
+            <li><a href="#tools" class="hover:text-primary transition-colors">Eraser</a></li>
+            <li><a href="#tools" class="hover:text-primary transition-colors">Floating Toolbar</a></li>
+            <li><a href="#tools" class="hover:text-primary transition-colors">Hotkeys</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 2: Installation -->
+        <div class="flex flex-col gap-gutter-sm">
+          <h3 class="font-headline text-title-sm text-on-surface" data-design-text-token="title-sm">Installation</h3>
+          <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-on-surface-muted">
+            <li><a href="../ospr-support-center/OSPRSupportCenter.html" class="hover:text-primary transition-colors">Windows (PowerShell)</a></li>
+            <li><a href="../ospr-support-center/OSPRSupportCenter.html" class="hover:text-primary transition-colors">macOS Setup</a></li>
+            <li><a href="../ospr-support-center/OSPRSupportCenter.html" class="hover:text-primary transition-colors">Linux (X11)</a></li>
+            <li><a href="../ospr-support-center/OSPRSupportCenter.html" class="hover:text-primary transition-colors">Python 3.11+ Prerequisites</a></li>
+            <li><a href="../ospr-support-center/OSPRSupportCenter.html" class="hover:text-primary transition-colors">Running Tests (pytest)</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 3: Resources -->
+        <div class="flex flex-col gap-gutter-sm">
+          <h3 class="font-headline text-title-sm text-on-surface" data-design-text-token="title-sm">Resources</h3>
+          <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-on-surface-muted">
+            <li><a href="../ospr-support-center/OSPRSupportCenter.html" class="hover:text-primary transition-colors">Documentation</a></li>
+            <li><a href="../ospr-support-center/OSPRSupportCenter.html" class="hover:text-primary transition-colors">README</a></li>
+            <li><a href="../ospr-support-center/OSPRSupportCenter.html" class="hover:text-primary transition-colors">Platform Caveats</a></li>
+            <li><a href="../ospr-support-center/OSPRSupportCenter.html" class="hover:text-primary transition-colors">Release Notes</a></li>
+            <li><a href="#github" class="hover:text-primary transition-colors">GitHub Repository</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 4: Legal & Security -->
+        <div class="flex flex-col gap-gutter-sm">
+          <h3 class="font-headline text-title-sm text-on-surface" data-design-text-token="title-sm">Legal &amp; Security</h3>
+          <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-on-surface-muted">
+            <li><a href="#security" class="hover:text-primary transition-colors">Security Review</a></li>
+            <li><a href="#privacy" class="hover:text-primary transition-colors">Offline &amp; Zero-Telemetry Guarantee</a></li>
+            <li><a href="#privacy" class="hover:text-primary transition-colors">Privacy Policy (PIPA &amp; PIPEDA)</a></li>
+            <li><a href="#license" class="hover:text-primary transition-colors">GNU GPL v3.0 License</a></li>
+            <li><button type="button" id="open-privacy-footer" class="text-left hover:text-primary transition-colors">Cookie Preferences</button></li>
+          </ul>
+        </div>
+
+        <!-- Column 5: Project -->
+        <div class="flex flex-col gap-gutter-sm">
+          <h3 class="font-headline text-title-sm text-on-surface" data-design-text-token="title-sm">Project</h3>
+          <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-on-surface-muted">
+            <li><a href="#about" class="hover:text-primary transition-colors">About OSPR</a></li>
+            <li><a href="#contact" class="hover:text-primary transition-colors">Contact</a></li>
+            <li><a href="#contribute" class="hover:text-primary transition-colors">Contribute</a></li>
+            <li><a href="../ospr-support-center/OSPRSupportCenter.html" class="hover:text-primary transition-colors">Issue Tracker</a></li>
+            <li><a href="../ospr-support-center/OSPRSupportCenter.html" class="hover:text-primary transition-colors">Changelog</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bottom Legal Bar -->
+      <div class="pt-gutter-lg border-t border-border flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-md pr-16">
+        <div class="flex flex-wrap items-center gap-gutter-sm font-label text-label-sm text-primary">
+          <a href="#download" class="hover:underline" data-design-text-token="label-sm">Download OSPR</a>
+          <span aria-hidden="true" class="text-on-surface-muted">·</span>
+          <a href="#privacy" class="hover:underline" data-design-text-token="label-sm">Privacy Policy</a>
+          <span aria-hidden="true" class="text-on-surface-muted">·</span>
+          <button type="button" id="open-privacy-legal" class="hover:underline" data-design-text-token="label-sm">Manage Privacy Choices (PIPA / PIPEDA)</button>
+        </div>
+
+        <div class="flex items-center gap-gutter-md text-on-surface-muted">
+          <a href="#github" aria-label="OSPR on GitHub" class="hover:text-primary transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"></path>
+            </svg>
+          </a>
+          <a href="#linkedin" aria-label="OSPR on LinkedIn" class="hover:text-primary transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="3"></rect>
+              <path d="M8 11v5M8 8v.01M12 16v-5M16 16v-3a2 2 0 00-4 0"></path>
+            </svg>
+          </a>
+          <span class="font-body text-body-sm" data-design-text-token="body-sm">© 2026 OSPR · Licensed under GNU GPL v3.0</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- PIPA & PIPEDA Privacy Consent Popup (Floating Bottom-Center Modal) -->
+  <aside id="privacy-modal" role="dialog" aria-labelledby="privacy-title" aria-describedby="privacy-body" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-2xl bg-surface border border-primary rounded-lg p-gutter-lg shadow-xl">
+    <div class="flex flex-col gap-gutter-sm">
+      <div class="flex items-start justify-between gap-gutter-md">
+        <h2 id="privacy-title" class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">
+          Privacy &amp; Cookie Preferences
+        </h2>
+        <button type="button" id="close-privacy-modal" aria-label="Close privacy notice" class="text-on-surface-muted hover:text-primary p-1 rounded">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <p id="privacy-body" class="font-body text-body-sm text-on-surface-subtle text-pretty" data-design-text-token="body-sm">
+        The OSPR desktop app is 100% offline and collects no data. On this website, we use strictly necessary cookies for core site functions and—only with your consent—optional analytics cookies. No personal information is sold or shared for targeted ads. Some hosting providers may process limited technical data outside Canada. You may withdraw or update your consent at any time.
+      </p>
+
+      <!-- Granular Preferences Panel (hidden until Manage Preferences is clicked) -->
+      <div id="granular-preferences" hidden class="bg-surface-subtle border border-border rounded p-gutter-md flex flex-col gap-gutter-sm my-gutter-xs">
+        <label class="flex items-center justify-between gap-gutter-md">
+          <div>
+            <span class="font-label text-label-md text-on-surface block" data-design-text-token="label-md">Strictly Necessary Cookies</span>
+            <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Required for core site functions and consent storage.</span>
+          </div>
+          <input type="checkbox" checked disabled class="rounded border-border text-primary focus:ring-primary">
+        </label>
+        <label class="flex items-center justify-between gap-gutter-md cursor-pointer">
+          <div>
+            <span class="font-label text-label-md text-on-surface block" data-design-text-token="label-md">Optional Analytics Cookies</span>
+            <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Helps measure documentation usefulness without cross-site tracking.</span>
+          </div>
+          <input type="checkbox" id="analytics-toggle" class="rounded border-border text-primary focus:ring-primary">
+        </label>
+      </div>
+
+      <!-- Equal-weight Action Buttons -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm pt-gutter-xs">
+        <button type="button" id="accept-all-btn" class="w-full inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change font-label text-label-lg">
+          <span data-design-text-token="label-lg">Accept All</span>
+        </button>
+        <button type="button" id="reject-non-essential-btn" class="w-full inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-surface border border-primary text-primary hover:bg-primary-tint transition-colors duration-state-change font-label text-label-lg">
+          <span data-design-text-token="label-lg">Reject Non-Essential</span>
+        </button>
+      </div>
+
+      <!-- Bottom Action Links -->
+      <div class="flex flex-wrap items-center justify-center gap-gutter-sm pt-gutter-xs font-label text-label-sm text-primary">
+        <button type="button" id="toggle-preferences-btn" class="hover:underline" data-design-text-token="label-sm">Manage Preferences</button>
+        <span aria-hidden="true" class="text-on-surface-muted">|</span>
+        <a href="#privacy" class="hover:underline" data-design-text-token="label-sm">Privacy Policy (PIPA &amp; PIPEDA)</a>
+        <span aria-hidden="true" class="text-on-surface-muted">|</span>
+        <a href="#privacy-officer" class="hover:underline" data-design-text-token="label-sm">Contact Privacy Officer</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Bottom-Right Floating Circular Action Button -->
+  <button type="button" id="fab-ospr" aria-label="Open OSPR quick menu" class="fixed bottom-6 right-6 z-30 w-12 h-12 rounded-full bg-primary text-on-primary hover:bg-primary-hover shadow-lg flex items-center justify-center transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" class="w-7 h-7" fill="none" stroke="#FFFFFF" stroke-width="5.5" aria-hidden="true">
+      <path d="M 98 57 L 98 78 A 6 6 0 0 1 92 84 L 20 84 A 6 6 0 0 1 14 78 L 14 30 A 6 6 0 0 1 20 24 L 77 24"></path>
+      <line x1="56" y1="84" x2="56" y2="100"></line>
+      <line x1="36" y1="100" x2="76" y2="100"></line>
+      <g transform="translate(86, 42) rotate(45)">
+        <rect x="-9" y="-34" width="18" height="10" rx="2"></rect>
+        <path d="M -9 -24 L -14 -6 L 0 26 L 14 -6 L 9 -24"></path>
+        <line x1="0" y1="26" x2="0" y2="5"></line>
+        <circle cx="0" cy="1.5" r="3.2"></circle>
+      </g>
+    </svg>
+  </button>
+
+  <script>
+    (function () {
+      var toolbarStatus = document.getElementById('toolbar-status');
+      var toolButtons = document.querySelectorAll('[data-tool-btn]');
+      toolButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          toolButtons.forEach(function (other) {
+            other.classList.remove('bg-primary-tint', 'border-primary');
+            other.classList.add('border-transparent');
+          });
+          btn.classList.add('bg-primary-tint', 'border-primary');
+          btn.classList.remove('border-transparent');
+          if (toolbarStatus) {
+            toolbarStatus.textContent = 'Active tool: ' + btn.getAttribute('data-tool-btn');
+          }
+        });
+      });
+
+      var modal = document.getElementById('privacy-modal');
+      var granular = document.getElementById('granular-preferences');
+      var togglePrefBtn = document.getElementById('toggle-preferences-btn');
+      var acceptBtn = document.getElementById('accept-all-btn');
+      var rejectBtn = document.getElementById('reject-non-essential-btn');
+      var closeBtn = document.getElementById('close-privacy-modal');
+      var openFooterBtn = document.getElementById('open-privacy-footer');
+      var openLegalBtn = document.getElementById('open-privacy-legal');
+
+      function showModal() {
+        if (modal) modal.removeAttribute('hidden');
+      }
+      function hideModal() {
+        if (modal) modal.setAttribute('hidden', '');
+      }
+
+      if (togglePrefBtn && granular) {
+        togglePrefBtn.addEventListener('click', function () {
+          if (granular.hasAttribute('hidden')) {
+            granular.removeAttribute('hidden');
+          } else {
+            granular.setAttribute('hidden', '');
+          }
+        });
+      }
+      if (acceptBtn) acceptBtn.addEventListener('click', hideModal);
+      if (rejectBtn) rejectBtn.addEventListener('click', hideModal);
+      if (closeBtn) closeBtn.addEventListener('click', hideModal);
+      if (openFooterBtn) openFooterBtn.addEventListener('click', showModal);
+      if (openLegalBtn) openLegalBtn.addEventListener('click', showModal);
+    })();
+  </script>
+
+
+</body></html>
